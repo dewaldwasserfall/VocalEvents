@@ -100,6 +100,33 @@ private class FlowRecordLookupControllerTest {
   }
 
   @isTest
+  static void testSearchMatchesNamesContainingAnApostrophe() {
+    insert new Venue__c(
+      Name = 'O\'Brien\'s Pub',
+      Address__City__s = 'Cape Town'
+    );
+
+    Test.startTest();
+    List<SObject> results = FlowRecordLookupController.search(
+      'Venue__c',
+      'Name',
+      'Name',
+      'O\'Brien',
+      null,
+      null,
+      'User Mode',
+      10
+    );
+    Test.stopTest();
+
+    System.assertEquals(
+      1,
+      results.size(),
+      'Expected the venue with an apostrophe in its name to match'
+    );
+  }
+
+  @isTest
   static void testSearchRespectsMaxResultsCap() {
     Test.startTest();
     List<SObject> results = FlowRecordLookupController.search(
@@ -196,6 +223,58 @@ private class FlowRecordLookupControllerTest {
     System.assert(
       threw,
       'Expected an AuraHandledException for an unknown filter field'
+    );
+  }
+
+  @isTest
+  static void testGetByIdReturnsMatchingRecord() {
+    Venue__c venue = [SELECT Id FROM Venue__c WHERE Name = 'City Hall'];
+
+    Test.startTest();
+    SObject result = FlowRecordLookupController.getById(
+      'Venue__c',
+      'Name,Address__City__s',
+      venue.Id,
+      'User Mode'
+    );
+    Test.stopTest();
+
+    System.assertNotEquals(null, result, 'Expected the venue to be returned');
+    System.assertEquals('City Hall', (String) result.get('Name'));
+  }
+
+  @isTest
+  static void testGetByIdReturnsNullWhenNotFound() {
+    Test.startTest();
+    SObject result = FlowRecordLookupController.getById(
+      'Venue__c',
+      'Name',
+      '001000000000000AAA',
+      'User Mode'
+    );
+    Test.stopTest();
+
+    System.assertEquals(
+      null,
+      result,
+      'Expected no record to be returned for a non-matching Id'
+    );
+  }
+
+  @isTest
+  static void testGetByIdRequiresRecordId() {
+    Boolean threw = false;
+    Test.startTest();
+    try {
+      FlowRecordLookupController.getById('Venue__c', 'Name', '', 'User Mode');
+    } catch (AuraHandledException e) {
+      threw = true;
+    }
+    Test.stopTest();
+
+    System.assert(
+      threw,
+      'Expected an AuraHandledException when no Id is supplied'
     );
   }
 

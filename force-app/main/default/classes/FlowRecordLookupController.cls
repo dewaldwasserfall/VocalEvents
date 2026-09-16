@@ -66,11 +66,7 @@ public with sharing class FlowRecordLookupController {
       Map<String, Object> binds = new Map<String, Object>();
       binds.put(
         'likeTerm',
-        '%' +
-          String.escapeSingleQuotes(
-            String.isBlank(searchTerm) ? '' : searchTerm
-          ) +
-          '%'
+        '%' + (String.isBlank(searchTerm) ? '' : searchTerm) + '%'
       );
 
       if (validatedFilterField != null) {
@@ -98,6 +94,53 @@ public with sharing class FlowRecordLookupController {
         'Unable to search records: ' + e.getMessage()
       );
       ex.setMessage('Unable to search records: ' + e.getMessage());
+      throw ex;
+    }
+  }
+
+  @AuraEnabled(cacheable=true)
+  public static SObject getById(
+    String objectApiName,
+    String displayFields,
+    String recordId,
+    String accessLevelName
+  ) {
+    try {
+      if (String.isBlank(recordId)) {
+        throw new AuraHandledException('A record Id is required.');
+      }
+
+      Schema.DescribeSObjectResult objDescribe = describeObject(objectApiName);
+      Map<String, Schema.SObjectField> fieldMap = objDescribe.fields.getMap();
+
+      List<String> fieldsToQuery = new List<String>{ 'Id' };
+      validateFields(displayFields, fieldMap, fieldsToQuery);
+
+      String query =
+        'SELECT ' +
+        String.join(fieldsToQuery, ', ') +
+        ' FROM ' +
+        objDescribe.getName() +
+        ' WHERE Id = :recordId LIMIT 1';
+
+      System.AccessLevel level = ('System Mode'
+          .equalsIgnoreCase(accessLevelName))
+        ? System.AccessLevel.SYSTEM_MODE
+        : System.AccessLevel.USER_MODE;
+
+      List<SObject> results = Database.queryWithBinds(
+        query,
+        new Map<String, Object>{ 'recordId' => recordId },
+        level
+      );
+      return results.isEmpty() ? null : results[0];
+    } catch (AuraHandledException e) {
+      throw e;
+    } catch (Exception e) {
+      AuraHandledException ex = new AuraHandledException(
+        'Unable to load default record: ' + e.getMessage()
+      );
+      ex.setMessage('Unable to load default record: ' + e.getMessage());
       throw ex;
     }
   }

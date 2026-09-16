@@ -61,6 +61,20 @@
         role="inputOnly"
       />
             <property
+        name="defaultRecordId"
+        type="String"
+        label="Default Record Id (optional)"
+        description="Id of a record to pre-select when the screen loads, e.g. {!varBookingForm.Venue__c}. Leave blank to start with no selection."
+        role="inputOnly"
+      />
+            <property
+        name="defaultRecordLabel"
+        type="String"
+        label="Default Record Label (optional)"
+        description="Label to show for the pre-selected record's pill. If left blank and Default Record Id is set, the component looks the record up and builds the label from Display Fields."
+        role="inputOnly"
+      />
+            <property
         name="accessLevel"
         type="String"
         label="Access Level"

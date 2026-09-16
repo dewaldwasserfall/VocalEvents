@@ -1,9 +1,16 @@
 import { createElement } from "lwc";
 import FlowRecordLookup from "c/flowRecordLookup";
 import search from "@salesforce/apex/FlowRecordLookupController.search";
+import getById from "@salesforce/apex/FlowRecordLookupController.getById";
 
 jest.mock(
   "@salesforce/apex/FlowRecordLookupController.search",
+  () => ({ default: jest.fn() }),
+  { virtual: true }
+);
+
+jest.mock(
+  "@salesforce/apex/FlowRecordLookupController.getById",
   () => ({ default: jest.fn() }),
   { virtual: true }
 );
@@ -236,6 +243,61 @@ describe("c-flow-record-lookup", () => {
     await Promise.resolve();
 
     expect(element.requestNewRecord).toBe(false);
+  });
+
+  it("pre-selects using the provided default record label without calling Apex", () => {
+    const element = createComponent({
+      defaultRecordId: "a001",
+      defaultRecordLabel: "City Hall"
+    });
+
+    expect(getById).not.toHaveBeenCalled();
+    expect(element.selectedRecordId).toBe("a001");
+    expect(element.selectedRecordLabel).toBe("City Hall");
+    expect(
+      element.shadowRoot.querySelector(".slds-pill__label").textContent
+    ).toBe("City Hall");
+  });
+
+  it("looks up the default record label via Apex when only the default Id is provided", async () => {
+    getById.mockResolvedValue({
+      Id: "a001",
+      Name: "City Hall",
+      Town__c: "Pretoria"
+    });
+    const element = createComponent({ defaultRecordId: "a001" });
+
+    await flushPromises();
+
+    expect(getById).toHaveBeenCalledWith({
+      objectApiName: "Venue__c",
+      displayFields: "Name,Town__c",
+      recordId: "a001",
+      accessLevelName: "User Mode"
+    });
+    expect(element.selectedRecordId).toBe("a001");
+    expect(element.selectedRecordLabel).toBe("City Hall");
+  });
+
+  it("does not apply a default record once a selection has already been made", () => {
+    const element = createComponent({
+      defaultRecordId: "a001",
+      defaultRecordLabel: "City Hall",
+      selectedRecordId: "a999",
+      selectedRecordLabel: "City Bowl"
+    });
+
+    expect(getById).not.toHaveBeenCalled();
+    expect(element.selectedRecordId).toBe("a999");
+  });
+
+  it("surfaces an error message when the default record lookup fails", async () => {
+    getById.mockRejectedValue({ body: { message: "No access" } });
+    const element = createComponent({ defaultRecordId: "a001" });
+
+    await flushPromises();
+
+    expect(element.shadowRoot.textContent).toContain("No access");
   });
 
   it("validate() passes when required and the user chose create-new", async () => {

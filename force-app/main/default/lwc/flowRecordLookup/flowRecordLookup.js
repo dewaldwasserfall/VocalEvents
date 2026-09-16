@@ -1,6 +1,7 @@
 import { LightningElement, api } from "lwc";
 import { FlowAttributeChangeEvent } from "lightning/flowSupport";
 import search from "@salesforce/apex/FlowRecordLookupController.search";
+import getById from "@salesforce/apex/FlowRecordLookupController.getById";
 
 const DEBOUNCE_DELAY = 300;
 
@@ -12,6 +13,8 @@ export default class FlowRecordLookup extends LightningElement {
   @api displayFields;
   @api filterField;
   @api filterValue;
+  @api defaultRecordId;
+  @api defaultRecordLabel;
   @api accessLevel = "User Mode";
   @api minSearchLength = 2;
   @api maxResults = 10;
@@ -114,10 +117,56 @@ export default class FlowRecordLookup extends LightningElement {
       : this._selectedRecordLabel;
   }
 
+  connectedCallback() {
+    if (
+      !this._selectedRecordId &&
+      !this._requestNewRecord &&
+      this.defaultRecordId
+    ) {
+      this.applyDefaultRecord();
+    }
+  }
+
+  applyDefaultRecord() {
+    if (this.defaultRecordLabel) {
+      this.setSelection(this.defaultRecordId, this.defaultRecordLabel);
+      return;
+    }
+
+    getById({
+      objectApiName: this.objectApiName,
+      displayFields: this.displayFields,
+      recordId: this.defaultRecordId,
+      accessLevelName: this.accessLevel
+    })
+      .then((record) => {
+        if (record) {
+          this.setSelection(record.Id, this.titleFor(record));
+        }
+      })
+      .catch((error) => {
+        this.errorMessage =
+          (error && error.body && error.body.message) ||
+          "Unable to load default record.";
+      });
+  }
+
+  titleFor(record) {
+    const fields = this.displayFieldList;
+    const title = fields.length > 0 ? record[fields[0]] : record.Id;
+    return title || record.Id;
+  }
+
+  setSelection(id, label) {
+    this._selectedRecordId = id;
+    this._selectedRecordLabel = label;
+    this.dispatchAttributeChange("selectedRecordId", id);
+    this.dispatchAttributeChange("selectedRecordLabel", label);
+  }
+
   get computedResults() {
     const fields = this.displayFieldList;
     return this.results.map((record) => {
-      const title = fields.length > 0 ? record[fields[0]] : record.Id;
       const subtitle = fields
         .slice(1)
         .map((field) => record[field])
@@ -125,7 +174,7 @@ export default class FlowRecordLookup extends LightningElement {
         .join(" · ");
       return {
         id: record.Id,
-        title: title || record.Id,
+        title: this.titleFor(record),
         subtitle,
         key: record.Id
       };
@@ -185,16 +234,10 @@ export default class FlowRecordLookup extends LightningElement {
       (result) => result.id === recordId
     );
 
-    this._selectedRecordId = recordId;
-    this._selectedRecordLabel = record ? record.title : recordId;
     this.results = [];
     this.hasSearched = false;
 
-    this.dispatchAttributeChange("selectedRecordId", this._selectedRecordId);
-    this.dispatchAttributeChange(
-      "selectedRecordLabel",
-      this._selectedRecordLabel
-    );
+    this.setSelection(recordId, record ? record.title : recordId);
     this.dispatchAttributeChange("searchTerm", this._searchTerm);
   }
 

@@ -103,6 +103,12 @@ export default class FlowRecordLookup extends LightningElement {
     return this.hasResults || this.showNoResults || this.showCreateOption;
   }
 
+  get comboboxClass() {
+    const base =
+      "slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click";
+    return this.showDropdown ? `${base} slds-is-open` : base;
+  }
+
   get createNewOptionLabel() {
     return `${this.createLabelPrefix} "${this._searchTerm}"`;
   }

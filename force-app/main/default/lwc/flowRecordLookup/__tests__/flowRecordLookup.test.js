@@ -109,6 +109,26 @@ describe("c-flow-record-lookup", () => {
     expect(options[0].textContent).toContain("Pretoria");
   });
 
+  it("opens the SLDS dropdown trigger when results are shown, so they're actually visible", async () => {
+    jest.useFakeTimers();
+    search.mockResolvedValue([{ Id: "a001", Name: "City Hall" }]);
+    const element = createComponent();
+    const input = element.shadowRoot.querySelector("input");
+    const trigger = element.shadowRoot.querySelector(
+      ".slds-dropdown-trigger_click"
+    );
+
+    expect(trigger.classList.contains("slds-is-open")).toBe(false);
+
+    input.value = "City";
+    input.dispatchEvent(new CustomEvent("input"));
+    jest.advanceTimersByTime(300);
+    await flushPromises();
+    await Promise.resolve();
+
+    expect(trigger.classList.contains("slds-is-open")).toBe(true);
+  });
+
   it("selecting a result dispatches flow attribute change events and shows a pill", async () => {
     jest.useFakeTimers();
     search.mockResolvedValue([

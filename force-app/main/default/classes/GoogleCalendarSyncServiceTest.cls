@@ -183,6 +183,10 @@ public class GoogleCalendarSyncServiceTest {
       mock.requestLog[0].getBody().contains('"summary":"Klerksdorp - TBC"'),
       'A New booking should create an all-day event titled "{Town} - TBC"'
     );
+    System.assert(
+      !mock.requestLog[0].getBody().contains('colorId'),
+      'A New booking should use the calendar\'s default colour'
+    );
 
     Artist__c artistAfter = [
       SELECT Google_Calendar_Last_Synced__c, Google_Calendar_Failing_Bookings__c
@@ -198,7 +202,7 @@ public class GoogleCalendarSyncServiceTest {
   }
 
   @IsTest
-  static void testSync_updatesTitleToJustTownWhenConfirmed() {
+  static void testSync_updatesTitleToConfirmedAndColoursRedWhenConfirmed() {
     // Booking_Form_RT_Sync_Google_Calendar is a real, active Flow in this org - without this,
     // every insert/update below would ALSO enqueue a real sync job that races against this
     // test's own explicit calls. See GoogleCalendarSyncControl.
@@ -227,10 +231,16 @@ public class GoogleCalendarSyncServiceTest {
       mock.requestLog[0].getMethod(),
       'A booking that already has an event id should be updated, not re-created'
     );
+    String body = mock.requestLog[0].getBody();
     System.assert(
-      mock.requestLog[0].getBody().contains('"summary":"Klerksdorp"') &&
-      !mock.requestLog[0].getBody().contains('TBC'),
-      'Confirmed should drop the " - TBC" suffix'
+      body.contains('"summary":"Klerksdorp - Confirmed"'),
+      'Confirmed should retitle the event "{Town} - Confirmed", body was: ' +
+      body
+    );
+    System.assert(
+      body.contains('"colorId":"11"'),
+      'Confirmed should colour the event red (Tomato, colorId 11), body was: ' +
+      body
     );
 
     Booking_Form__c result = [
@@ -420,6 +430,38 @@ public class GoogleCalendarSyncServiceTest {
       0,
       mock.requestLog.size(),
       'An artist with no connected calendar should make no callout at all'
+    );
+  }
+
+  @IsTest
+  static void testSync_resetsColourWhenMovedBackFromConfirmed() {
+    GoogleCalendarSyncControl.bypassAutomaticSync = true;
+    Contact agent = makeAgent();
+    Town__c town = makeTown('Klerksdorp');
+    Artist__c artist = makeArtist('Ricus Nel', 'ricusnel7@gmail.com');
+    // An existing event id + a pre-confirmation stage = a Confirmed booking moved back.
+    Booking_Form__c booking = makeBooking(
+      artist,
+      agent,
+      town,
+      'New',
+      'existing-evt'
+    );
+
+    CalendarApiMock mock = new CalendarApiMock();
+    Test.setMock(HttpCalloutMock.class, mock);
+
+    Test.startTest();
+    GoogleCalendarSyncService.sync(booking.Id);
+    Test.stopTest();
+
+    String body = mock.requestLog[0].getBody();
+    System.assertEquals('PATCH', mock.requestLog[0].getMethod());
+    System.assert(body.contains('"summary":"Klerksdorp - TBC"'), body);
+    System.assert(
+      body.contains('"colorId":null'),
+      'Moving back from Confirmed should reset the red colour to the calendar default, body was: ' +
+      body
     );
   }
 

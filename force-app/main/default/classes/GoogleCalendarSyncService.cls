@@ -1,8 +1,8 @@
 /**
  * Syncs Booking_Form__c records to their Artist's Google Calendar (one-way: Salesforce -> Google).
  *
- * - New / not yet Confirmed  -> all-day event titled "{Town} - TBC"
- * - Confirmed or Completed   -> event title becomes just "{Town}"
+ * - New / not yet Confirmed  -> all-day event titled "{Town} - TBC", calendar's default colour
+ * - Confirmed or Completed   -> title becomes "{Town} - Confirmed", coloured red (Tomato)
  * - Cancelled                -> event is deleted
  *
  * Shared by the real-time trigger path (GoogleCalendarSyncQueueable, called from Flow via
@@ -27,6 +27,9 @@ public with sharing class GoogleCalendarSyncService {
     'Completed'
   };
   private static final String CANCELLED_STAGE = 'Cancelled';
+  // Google Calendar's fixed event palette: "11" is Tomato (red). See
+  // https://developers.google.com/calendar/api/v3/reference/colors
+  private static final String CONFIRMED_COLOR_ID = '11';
 
   public static void sync(Id bookingFormId) {
     syncAll(new List<Id>{ bookingFormId });
@@ -108,9 +111,11 @@ public with sharing class GoogleCalendarSyncService {
 
   private static void upsertEvent(Booking_Form__c booking) {
     Boolean confirmedOrLater = CONFIRMED_STAGES.contains(booking.Stage__c);
-    String title = confirmedOrLater
-      ? booking.Town_Name__c
-      : booking.Town_Name__c + ' - TBC';
+    String title =
+      booking.Town_Name__c + (confirmedOrLater ? ' - Confirmed' : ' - TBC');
+    // null resets the event to the calendar's default colour - needed on PATCH in case a
+    // Confirmed booking is moved back to an earlier stage.
+    String colorId = confirmedOrLater ? CONFIRMED_COLOR_ID : null;
 
     Date startDate = booking.Date_of_Performance__c;
     Date endDateExclusive = (booking.End_Date__c != null
@@ -129,6 +134,9 @@ public with sharing class GoogleCalendarSyncService {
     };
 
     if (String.isBlank(booking.Google_Calendar_Event_Id__c)) {
+      if (colorId != null) {
+        body.put('colorId', colorId);
+      }
       HttpResponse res = calloutJson(
         booking.Artist__r.Google_Calendar_Named_Credential__c,
         'POST',
@@ -146,6 +154,7 @@ public with sharing class GoogleCalendarSyncService {
       );
       booking.Google_Calendar_Event_Id__c = (String) created.get('id');
     } else {
+      body.put('colorId', colorId);
       HttpResponse res = calloutJson(
         booking.Artist__r.Google_Calendar_Named_Credential__c,
         'PATCH',

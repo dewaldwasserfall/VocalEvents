@@ -30,6 +30,11 @@ public with sharing class GoogleCalendarSyncService {
   // Google Calendar's fixed event palette: "11" is Tomato (red). See
   // https://developers.google.com/calendar/api/v3/reference/colors
   private static final String CONFIRMED_COLOR_ID = '11';
+  // One connection, authenticated once as the Vocal Events admin's Google account, which has
+  // "Make changes to events" on every artist's calendar. Used whenever an Artist's
+  // Google_Calendar_Named_Credential__c is blank - so a new artist only needs Google_Calendar_Id__c.
+  @TestVisible
+  private static final String SHARED_NAMED_CREDENTIAL = 'GoogleCal_VocalEvents_NamedCred';
 
   public static void sync(Id bookingFormId) {
     syncAll(new List<Id>{ bookingFormId });
@@ -60,11 +65,18 @@ public with sharing class GoogleCalendarSyncService {
     for (Booking_Form__c booking : bookings) {
       if (
         booking.Artist__c == null ||
-        String.isBlank(booking.Artist__r.Google_Calendar_Id__c) ||
+        String.isBlank(booking.Artist__r.Google_Calendar_Id__c)
+      ) {
+        // No calendar to sync to for this artist.
+        continue;
+      }
+      if (
         String.isBlank(booking.Artist__r.Google_Calendar_Named_Credential__c)
       ) {
-        // This artist's calendar isn't configured yet - nothing to sync to.
-        continue;
+        // The normal case: write through the shared admin connection, which can edit every
+        // calendar shared with the admin's Google account. In-memory only - the Artist isn't
+        // saved here, so the field stays blank.
+        booking.Artist__r.Google_Calendar_Named_Credential__c = SHARED_NAMED_CREDENTIAL;
       }
       if (
         !GoogleCalendarConnectionStatus.isAuthenticated(

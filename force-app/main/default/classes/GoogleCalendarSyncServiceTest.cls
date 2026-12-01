@@ -434,6 +434,47 @@ public class GoogleCalendarSyncServiceTest {
   }
 
   @IsTest
+  static void testSync_artistWithOnlyACalendarIdUsesTheSharedConnection() {
+    GoogleCalendarSyncControl.bypassAutomaticSync = true;
+    Contact agent = makeAgent();
+    Town__c town = makeTown('Klerksdorp');
+    Artist__c artist = makeArtist('New Artist', 'new.artist@gmail.com');
+    artist.Google_Calendar_Named_Credential__c = null;
+    update artist;
+    GoogleCalendarConnectionStatus.authenticatedByNamedCredential.put(
+      GoogleCalendarSyncService.SHARED_NAMED_CREDENTIAL,
+      true
+    );
+    Booking_Form__c booking = makeBooking(artist, agent, town, 'New', null);
+
+    CalendarApiMock mock = new CalendarApiMock();
+    Test.setMock(HttpCalloutMock.class, mock);
+
+    Test.startTest();
+    GoogleCalendarSyncService.sync(booking.Id);
+    Test.stopTest();
+
+    System.assertEquals(1, mock.requestLog.size());
+    System.assertEquals(
+      'callout:' +
+        GoogleCalendarSyncService.SHARED_NAMED_CREDENTIAL +
+        '/calendars/new.artist%40gmail.com/events',
+      mock.requestLog[0].getEndpoint(),
+      'A blank Named Credential should write to the artist\'s calendar through the shared connection'
+    );
+    Artist__c artistAfter = [
+      SELECT Google_Calendar_Named_Credential__c
+      FROM Artist__c
+      WHERE Id = :artist.Id
+    ];
+    System.assertEquals(
+      null,
+      artistAfter.Google_Calendar_Named_Credential__c,
+      'The default is applied in memory only - the Artist record stays blank'
+    );
+  }
+
+  @IsTest
   static void testSync_resetsColourWhenMovedBackFromConfirmed() {
     GoogleCalendarSyncControl.bypassAutomaticSync = true;
     Contact agent = makeAgent();

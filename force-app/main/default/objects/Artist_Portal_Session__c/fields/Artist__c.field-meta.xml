@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Artist__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description
+  >The artist this login, session or link belongs to. Blank for attempts with an unknown username.</description>
+    <externalId>false</externalId>
+    <label>Artist</label>
+    <referenceTo>Artist__c</referenceTo>
+    <relationshipLabel>Artist Portal Sessions</relationshipLabel>
+    <relationshipName>Artist_Portal_Sessions</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

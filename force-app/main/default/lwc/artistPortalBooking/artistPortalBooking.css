@@ -1,0 +1,171 @@
+@import "c/artistPortalStyles";
+
+.back {
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--ve-terracotta);
+  font: 600 0.875rem var(--ve-sans);
+  cursor: pointer;
+  padding: 0 0 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.back-icon {
+  --slds-c-icon-color-foreground-default: var(--ve-terracotta);
+  --sds-c-icon-color-foreground-default: var(--ve-terracotta);
+}
+
+.btn-icon {
+  --slds-c-icon-color-foreground-default: #fff;
+  --sds-c-icon-color-foreground-default: #fff;
+}
+
+.hero {
+  margin-bottom: 1rem;
+  border-top: 4px solid var(--ve-terracotta);
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ref {
+  font-size: 0.75rem;
+  color: var(--ve-muted);
+}
+
+.hero-date {
+  margin: 0.6rem 0 0.2rem;
+}
+
+.hero-place {
+  margin: 0 0 1rem;
+  color: var(--ve-muted);
+}
+
+.no-callsheet {
+  font-size: 0.85rem;
+  color: var(--ve-muted);
+  font-style: italic;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 760px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.card-title {
+  font-family: var(--ve-serif);
+  color: var(--ve-plum);
+  font-weight: 400;
+  font-size: 1.1rem;
+  margin: 0 0 0.6rem;
+}
+
+.estimate {
+  font-family: var(--ve-sans);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ve-terracotta);
+  margin-left: 0.3rem;
+}
+
+.facts {
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--ve-line);
+  font-size: 0.9rem;
+}
+
+.fact dt {
+  color: var(--ve-muted);
+  flex: 0 0 auto;
+}
+
+.fact dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.pre {
+  white-space: pre-line;
+}
+
+.strong {
+  font-weight: 600;
+  margin: 0 0 0.2rem;
+}
+
+.muted {
+  color: var(--ve-muted);
+  font-size: 0.85rem;
+  margin: 0 0 0.2rem;
+}
+
+.map-btn {
+  margin-top: 0.6rem;
+}
+
+.flight {
+  border-top: 1px solid var(--ve-line);
+  padding-top: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.flight p {
+  margin: 0 0 0.15rem;
+}
+
+.flight-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ve-muted);
+}
+
+.money {
+  margin: 0;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--ve-line);
+  font-size: 0.9rem;
+}
+
+.line dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.line.minus dd {
+  color: var(--ve-terracotta-dark);
+}
+
+.line.total {
+  font-weight: 700;
+  border-top: 2px solid var(--ve-plum);
+}

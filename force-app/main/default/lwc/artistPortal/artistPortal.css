@@ -1,0 +1,72 @@
+@import "c/artistPortalStyles";
+
+.ve-portal {
+  background: var(--ve-sand);
+  min-height: 70vh;
+  position: relative;
+}
+
+.ve-loading {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.ve-auth {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.ve-auth-card {
+  position: relative;
+  padding: 1.75rem 1.5rem;
+  text-align: left;
+}
+
+.ve-logo {
+  display: block;
+  width: 150px;
+  height: 70px;
+  object-fit: cover;
+  object-position: center 52%;
+  margin: 0 auto 0.5rem;
+}
+
+.ve-auth-card .ve-eyebrow {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.ve-footnote {
+  text-align: center;
+  color: var(--ve-muted);
+  font-size: 0.8rem;
+  margin-top: 1rem;
+}
+
+.ve-toast {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--ve-plum);
+  color: #fff;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+}
+
+.ve-toast-close {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+  line-height: 1;
+}

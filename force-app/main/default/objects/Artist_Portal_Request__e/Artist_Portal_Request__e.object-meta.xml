@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description
+  >Published by ArtistPortalController (running as the Portal guest user) when the Artist Portal needs file access. Guest users cannot see Salesforce Files at all, so the subscriber (ArtistPortalRequestTrigger) does the file work as the user set in ArtistPortalRequestTriggerConfig: refreshing the artist&apos;s file list, or preparing a 5-minute download link.</description>
+    <eventType>HighVolume</eventType>
+    <label>Artist Portal Request</label>
+    <pluralLabel>Artist Portal Requests</pluralLabel>
+    <publishBehavior>PublishAfterCommit</publishBehavior>
+</CustomObject>

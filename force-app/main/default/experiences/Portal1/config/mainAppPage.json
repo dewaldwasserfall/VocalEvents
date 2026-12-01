@@ -1,11 +1,11 @@
 {
-  "cmsSettings" : { },
-  "currentThemeId" : "2c69fe39-d03d-4a52-930a-148fb519ac33",
-  "headMarkup" : null,
-  "id" : "0a72e0b0-bcb0-4d19-8694-7b628c1f2188",
-  "isLockerServiceEnabled" : true,
-  "isRelaxedCSPLevel" : false,
-  "label" : "main",
-  "templateName" : "Starter Template",
-  "type" : "appPage"
+  "cmsSettings": {},
+  "currentThemeId": "2c69fe39-d03d-4a52-930a-148fb519ac33",
+  "headMarkup": "<link rel=\"icon\" type=\"image/x-icon\" href=\"/portal/s/sfsites/c/resource/VocalEventsFavicon\"><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/portal/s/sfsites/c/resource/VocalEventsFavicon32\"><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/portal/s/sfsites/c/resource/VocalEventsAppleTouchIcon\"><meta name=\"theme-color\" content=\"#5c3d40\">",
+  "id": "0a72e0b0-bcb0-4d19-8694-7b628c1f2188",
+  "isLockerServiceEnabled": true,
+  "isRelaxedCSPLevel": false,
+  "label": "main",
+  "templateName": "Starter Template",
+  "type": "appPage"
 }

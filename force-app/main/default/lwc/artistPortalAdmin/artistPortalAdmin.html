@@ -1,0 +1,106 @@
+<template>
+  <lightning-card title="Artist Portal" icon-name="standard:portal">
+    <div class="slds-p-horizontal_medium">
+      <template lwc:if={error}>
+        <div class="slds-text-color_error slds-m-bottom_small">{error}</div>
+      </template>
+      <template lwc:if={loaded}>
+        <template lwc:if={showDisabledWarning}>
+          <div
+            class="slds-box slds-theme_warning slds-m-bottom_small slds-text-body_small"
+          >
+            The portal is switched off. Tick "Artist Portal Enabled" in Setup →
+            Custom Settings → Vocal Events Settings before sending invites or
+            previewing.
+          </div>
+        </template>
+        <div class="slds-m-bottom_small">
+          <span class={statusClass}>{statusLabel}</span>
+        </div>
+        <dl class="slds-list_horizontal slds-wrap slds-text-body_small">
+          <dt class="slds-item_label slds-text-color_weak">Username</dt>
+          <dd class="slds-item_detail">{status.username}</dd>
+          <dt class="slds-item_label slds-text-color_weak">Password set</dt>
+          <dd class="slds-item_detail">
+            <template lwc:if={status.passwordSetAt}>
+              <lightning-formatted-date-time
+                value={status.passwordSetAt}
+                year="numeric"
+                month="short"
+                day="numeric"
+                hour="2-digit"
+                minute="2-digit"
+              ></lightning-formatted-date-time>
+            </template>
+            <template lwc:else>Never</template>
+          </dd>
+          <dt class="slds-item_label slds-text-color_weak">Last login</dt>
+          <dd class="slds-item_detail">
+            <template lwc:if={status.lastLogin}>
+              <lightning-formatted-date-time
+                value={status.lastLogin}
+                year="numeric"
+                month="short"
+                day="numeric"
+                hour="2-digit"
+                minute="2-digit"
+              ></lightning-formatted-date-time>
+            </template>
+            <template lwc:else>Never</template>
+          </dd>
+          <dt class="slds-item_label slds-text-color_weak">Active devices</dt>
+          <dd class="slds-item_detail">{status.activeSessions}</dd>
+          <template lwc:if={status.lockedUntil}>
+            <dt class="slds-item_label slds-text-color_weak">Locked until</dt>
+            <dd class="slds-item_detail">
+              <lightning-formatted-date-time
+                value={status.lockedUntil}
+                hour="2-digit"
+                minute="2-digit"
+              ></lightning-formatted-date-time>
+            </dd>
+          </template>
+          <dt class="slds-item_label slds-text-color_weak">Portal page</dt>
+          <dd class="slds-item_detail slds-truncate">
+            <a href={status.portalUrl} target="_blank">{status.portalUrl}</a>
+          </dd>
+        </dl>
+        <div class="actions slds-m-top_medium">
+          <lightning-button
+            variant="brand"
+            label={inviteLabel}
+            onclick={handleInvite}
+            disabled={inviteDisabled}
+          ></lightning-button>
+          <lightning-button
+            label="Preview as artist"
+            icon-name="utility:preview"
+            onclick={handlePreview}
+            disabled={previewDisabled}
+          ></lightning-button>
+          <lightning-button
+            label="Unlock"
+            onclick={handleUnlock}
+            disabled={unlockDisabled}
+          ></lightning-button>
+          <lightning-button
+            label="Log out all devices"
+            onclick={handleRevoke}
+            disabled={revokeDisabled}
+          ></lightning-button>
+        </div>
+        <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+          Passwords are stored hashed and can't be viewed. To debug a login,
+          check the outcome column in the Artist Portal Sessions list below, or
+          use Preview as artist.
+        </p>
+      </template>
+      <template lwc:if={busy}>
+        <lightning-spinner
+          alternative-text="Working"
+          size="small"
+        ></lightning-spinner>
+      </template>
+    </div>
+  </lightning-card>
+</template>

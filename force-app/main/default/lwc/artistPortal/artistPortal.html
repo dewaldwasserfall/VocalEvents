@@ -1,0 +1,231 @@
+<template>
+  <div class="ve-portal">
+    <template lwc:if={isLoading}>
+      <div class="ve-loading">
+        <img class="ve-logo" src={logoUrl} alt="Vocal Events" />
+        <lightning-spinner
+          alternative-text="Loading"
+          size="medium"
+          variant="brand"
+        ></lightning-spinner>
+      </div>
+    </template>
+
+    <template lwc:if={showAuthCard}>
+      <div class="ve-auth">
+        <div class="ve-card ve-auth-card">
+          <img class="ve-logo" src={logoUrl} alt="Vocal Events" />
+          <p class="ve-eyebrow">Artist Portal</p>
+
+          <template lwc:if={error}>
+            <div class="ve-alert ve-alert-error" role="alert">{error}</div>
+          </template>
+          <template lwc:if={notice}>
+            <div class="ve-alert ve-alert-info" role="status">{notice}</div>
+          </template>
+
+          <!-- Login -->
+          <template lwc:if={isLogin}>
+            <h1 class="ve-title">Log in</h1>
+            <lightning-input
+              label="Username"
+              type="email"
+              autocomplete="username"
+              value={username}
+              data-field="username"
+              data-submit="login"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+              field-level-help="The Gmail address Vocal Events uses for your calendar."
+            ></lightning-input>
+            <lightning-input
+              label="Password"
+              type="password"
+              autocomplete="current-password"
+              value={password}
+              data-field="password"
+              data-submit="login"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+              class="ve-gap"
+            ></lightning-input>
+            <button
+              class="ve-btn ve-btn-primary ve-btn-block"
+              onclick={handleLogin}
+              disabled={busy}
+            >
+              Log in
+            </button>
+            <button class="ve-link" onclick={showForgot}>
+              Forgot password?
+            </button>
+          </template>
+
+          <!-- Forgot -->
+          <template lwc:if={isForgot}>
+            <h1 class="ve-title">Reset your password</h1>
+            <p class="ve-muted">
+              Enter your username and we'll email you a link to choose a new
+              password.
+            </p>
+            <lightning-input
+              label="Username"
+              type="email"
+              autocomplete="username"
+              value={username}
+              data-field="username"
+              data-submit="forgot"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+            ></lightning-input>
+            <button
+              class="ve-btn ve-btn-primary ve-btn-block ve-gap"
+              onclick={handleForgot}
+              disabled={busy}
+            >
+              Email me a reset link
+            </button>
+            <button class="ve-link" onclick={showLogin}>Back to log in</button>
+          </template>
+
+          <template lwc:if={isForgotSent}>
+            <h1 class="ve-title">Check your email</h1>
+            <p class="ve-muted">
+              If that username has portal access, a reset link is on its way.
+              The link works once and expires in 1 hour. If nothing arrives,
+              check your spam folder or contact Vocal Events.
+            </p>
+            <button
+              class="ve-btn ve-btn-secondary ve-btn-block"
+              onclick={showLogin}
+            >
+              Back to log in
+            </button>
+          </template>
+
+          <!-- Set password (invite / reset link) -->
+          <template lwc:if={isSetPassword}>
+            <h1 class="ve-title">{setPasswordTitle}</h1>
+            <template lwc:if={linkInfo}>
+              <p class="ve-muted">
+                For <strong>{linkInfo.artistName}</strong>. {passwordHint}
+              </p>
+            </template>
+            <lightning-input
+              label="New password"
+              type="password"
+              autocomplete="new-password"
+              value={newPassword}
+              data-field="newPassword"
+              data-submit="setPassword"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+            ></lightning-input>
+            <lightning-input
+              label="Confirm new password"
+              type="password"
+              autocomplete="new-password"
+              value={confirmPassword}
+              data-field="confirmPassword"
+              data-submit="setPassword"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+              class="ve-gap"
+            ></lightning-input>
+            <button
+              class="ve-btn ve-btn-primary ve-btn-block"
+              onclick={handleSetPassword}
+              disabled={busy}
+            >
+              Save password and log in
+            </button>
+          </template>
+
+          <!-- Change password -->
+          <template lwc:if={isChangePassword}>
+            <h1 class="ve-title">Change password</h1>
+            <p class="ve-muted">
+              {passwordHint} Other devices will be logged out.
+            </p>
+            <lightning-input
+              label="Current password"
+              type="password"
+              autocomplete="current-password"
+              value={currentPassword}
+              data-field="currentPassword"
+              data-submit="changePassword"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+            ></lightning-input>
+            <lightning-input
+              label="New password"
+              type="password"
+              autocomplete="new-password"
+              value={newPassword}
+              data-field="newPassword"
+              data-submit="changePassword"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+            ></lightning-input>
+            <lightning-input
+              label="Confirm new password"
+              type="password"
+              autocomplete="new-password"
+              value={confirmPassword}
+              data-field="confirmPassword"
+              data-submit="changePassword"
+              onchange={handleInput}
+              onkeyup={handleEnter}
+              class="ve-gap"
+            ></lightning-input>
+            <button
+              class="ve-btn ve-btn-primary ve-btn-block"
+              onclick={handleChangePassword}
+              disabled={busy}
+            >
+              Change password
+            </button>
+            <button class="ve-link" onclick={cancelChangePassword}>
+              Cancel
+            </button>
+          </template>
+
+          <template lwc:if={busy}>
+            <lightning-spinner
+              alternative-text="Working"
+              size="small"
+              variant="brand"
+            ></lightning-spinner>
+          </template>
+        </div>
+        <p class="ve-footnote">
+          Questions about a booking? Contact Vocal Events.
+        </p>
+      </div>
+    </template>
+
+    <template lwc:if={isDashboard}>
+      <template lwc:if={notice}>
+        <div class="ve-toast" role="status">
+          <span>{notice}</span>
+          <button
+            class="ve-toast-close"
+            onclick={dismissNotice}
+            aria-label="Dismiss"
+          >
+            ×
+          </button>
+        </div>
+      </template>
+      <c-artist-portal-dashboard
+        data={dashboard}
+        session-token={sessionToken}
+        is-preview={isPreview}
+        logo-url={logoUrl}
+        onlogout={handleLogout}
+        onchangepassword={showChangePassword}
+        onsessionexpired={handleSessionExpired}
+      ></c-artist-portal-dashboard>
+    </template>
+  </div>
+</template>

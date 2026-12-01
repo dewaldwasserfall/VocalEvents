@@ -1,0 +1,450 @@
+<template>
+  <div class="dash">
+    <template lwc:if={isPreview}>
+      <div class="preview-banner" role="status">
+        Preview mode: you're seeing exactly what {artistName} sees. Nothing can
+        be changed here.
+      </div>
+    </template>
+
+    <!-- Header -->
+    <header class="topbar">
+      <img class="topbar-logo" src={logoUrl} alt="Vocal Events" />
+      <div class="topbar-actions">
+        <template lwc:if={isPreview}>
+          <button
+            class="ve-btn ve-btn-secondary ve-btn-small"
+            onclick={handleLogout}
+          >
+            End preview
+          </button>
+        </template>
+        <template lwc:else>
+          <button
+            class="ve-btn ve-btn-secondary ve-btn-small"
+            onclick={handleChangePassword}
+          >
+            Change password
+          </button>
+          <button
+            class="ve-btn ve-btn-secondary ve-btn-small"
+            onclick={handleLogout}
+          >
+            Log out
+          </button>
+        </template>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="greeting">
+        <p class="ve-eyebrow">Artist Portal</p>
+        <h1 class="ve-title greeting-name">{artistName}</h1>
+      </div>
+
+      <template lwc:if={error}>
+        <div class="ve-alert ve-alert-error" role="alert">
+          {error}
+          <button
+            class="alert-close"
+            onclick={dismissError}
+            aria-label="Dismiss"
+          >
+            ×
+          </button>
+        </div>
+      </template>
+
+      <!-- Booking detail replaces the overview -->
+      <template lwc:if={selectedBooking}>
+        <c-artist-portal-booking
+          booking={selectedBooking}
+          onback={closeBooking}
+          ondownload={handleDownload}
+        ></c-artist-portal-booking>
+      </template>
+
+      <template lwc:else>
+        <!-- Next show -->
+        <template lwc:if={nextShow}>
+          <section class="next-show" aria-label="Next show">
+            <div class="next-head">
+              <span class="next-label">Next show</span>
+              <span class="countdown">{nextShow.countdown}</span>
+            </div>
+            <h2 class="next-date">{nextShow.dateLabel}</h2>
+            <p class="next-place">{nextShow.placeLabel}</p>
+            <template lwc:if={nextShow.hasTimes}>
+              <dl class="next-times">
+                <template for:each={nextShow.times} for:item="t">
+                  <div key={t.label} class="next-time">
+                    <dt>{t.label}</dt>
+                    <dd>{t.value}</dd>
+                  </div>
+                </template>
+              </dl>
+            </template>
+            <div class="next-actions">
+              <template lwc:if={nextShow.hasCallsheet}>
+                <button
+                  class="ve-btn ve-btn-light"
+                  data-doc={nextShow.callsheetId}
+                  onclick={handleDownload}
+                  disabled={nextShow.isDownloading}
+                >
+                  <lightning-icon
+                    icon-name="utility:download"
+                    size="x-small"
+                    class="btn-icon"
+                  ></lightning-icon>
+                  {nextShow.callsheetButton}
+                </button>
+              </template>
+              <template lwc:if={nextShow.mapUrl}>
+                <a
+                  class="ve-btn ve-btn-ghost"
+                  href={nextShow.mapUrl}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <lightning-icon
+                    icon-name="utility:location"
+                    size="x-small"
+                    class="btn-icon"
+                  ></lightning-icon>
+                  Map
+                </a>
+              </template>
+              <button
+                class="ve-btn ve-btn-ghost"
+                data-id={nextShow.id}
+                onclick={openBooking}
+              >
+                All details
+              </button>
+            </div>
+          </section>
+        </template>
+
+        <div class="grid">
+          <!-- Bookings -->
+          <section class="ve-card bookings" aria-label="Bookings">
+            <div class="section-head">
+              <h2 class="ve-section-title">Bookings</h2>
+            </div>
+
+            <lightning-input
+              type="search"
+              label="Search bookings"
+              variant="label-hidden"
+              placeholder="Search by booking name, town or venue"
+              value={searchTerm}
+              onchange={handleSearch}
+              class="search"
+            ></lightning-input>
+            <template lwc:if={isSearching}>
+              <p class="search-note">
+                Searching all dates. The stage filter below still applies.
+              </p>
+            </template>
+            <div class="filters">
+              <lightning-combobox
+                label="Show"
+                value={bookingPeriod}
+                options={bookingPeriodOptions}
+                onchange={handleBookingPeriod}
+                class="filter-period"
+                disabled={isSearching}
+              ></lightning-combobox>
+              <template lwc:if={bookingCustom}>
+                <lightning-input
+                  type="date"
+                  label="From"
+                  value={bookingStart}
+                  data-field="bookingStart"
+                  onchange={handleBookingDate}
+                  class="filter-date"
+                ></lightning-input>
+                <lightning-input
+                  type="date"
+                  label="To"
+                  value={bookingEnd}
+                  data-field="bookingEnd"
+                  onchange={handleBookingDate}
+                  class="filter-date"
+                ></lightning-input>
+              </template>
+            </div>
+            <div class="pills" role="group" aria-label="Filter by stage">
+              <template for:each={stagePills} for:item="p">
+                <button
+                  key={p.value}
+                  class={p.cls}
+                  data-stage={p.value}
+                  aria-pressed={p.pressed}
+                  onclick={toggleStage}
+                >
+                  {p.label}
+                </button>
+              </template>
+              <template lwc:if={showResetStages}>
+                <button class="pill-reset" onclick={selectAllStages}>
+                  Show all
+                </button>
+              </template>
+            </div>
+
+            <template lwc:if={noBookings}>
+              <p class="empty">{emptyMessage}</p>
+            </template>
+
+            <template lwc:if={hasUpcoming}>
+              <h3 class="group-title">
+                Upcoming <span class="count">{upcomingCount}</span>
+              </h3>
+              <ul class="booking-list">
+                <template for:each={upcomingBookings} for:item="b">
+                  <li
+                    key={b.id}
+                    class="booking-row"
+                    data-id={b.id}
+                    onclick={openBooking}
+                    onkeydown={handleRowKey}
+                    tabindex="0"
+                    role="button"
+                  >
+                    <div class="date-block">
+                      <span class="date-day">{b.dayNumber}</span>
+                      <span class="date-month">{b.monthShort}</span>
+                    </div>
+                    <div class="row-main">
+                      <span class="row-place">{b.placeLabel}</span>
+                      <span class="row-sub">{b.subLabel}</span>
+                    </div>
+                    <div class="row-side">
+                      <span class={b.stageCls}>{b.stage}</span>
+                      <span class="row-fee">{b.feeLabel}</span>
+                      <template lwc:if={b.hasCallsheet}>
+                        <span class="row-doc" title="Callsheet available">
+                          <lightning-icon
+                            icon-name="utility:file"
+                            size="xx-small"
+                            alternative-text="Callsheet available"
+                          ></lightning-icon>
+                        </span>
+                      </template>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+            </template>
+
+            <template lwc:if={hasPast}>
+              <h3 class="group-title">
+                Past <span class="count">{pastCount}</span>
+              </h3>
+              <ul class="booking-list">
+                <template for:each={pastBookings} for:item="b">
+                  <li
+                    key={b.id}
+                    class="booking-row past"
+                    data-id={b.id}
+                    onclick={openBooking}
+                    onkeydown={handleRowKey}
+                    tabindex="0"
+                    role="button"
+                  >
+                    <div class="date-block">
+                      <span class="date-day">{b.dayNumber}</span>
+                      <span class="date-month"
+                        >{b.monthShort} {b.yearShort}</span
+                      >
+                    </div>
+                    <div class="row-main">
+                      <span class="row-place">{b.placeLabel}</span>
+                      <span class="row-sub">{b.subLabel}</span>
+                    </div>
+                    <div class="row-side">
+                      <span class={b.stageCls}>{b.stage}</span>
+                      <span class="row-fee">{b.feeLabel}</span>
+                      <template lwc:if={b.hasCallsheet}>
+                        <span class="row-doc" title="Callsheet available">
+                          <lightning-icon
+                            icon-name="utility:file"
+                            size="xx-small"
+                            alternative-text="Callsheet available"
+                          ></lightning-icon>
+                        </span>
+                      </template>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+            </template>
+          </section>
+
+          <div class="side">
+            <!-- Money -->
+            <section class="ve-card money" aria-label="Money summary">
+              <div class="section-head">
+                <h2 class="ve-section-title">Money</h2>
+                <span class="estimate-tag">Estimate</span>
+              </div>
+              <div class="filters">
+                <lightning-combobox
+                  label="Period"
+                  value={moneyPeriod}
+                  options={moneyPeriodOptions}
+                  onchange={handleMoneyPeriod}
+                  class="filter-period"
+                ></lightning-combobox>
+                <template lwc:if={moneyCustom}>
+                  <lightning-input
+                    type="date"
+                    label="From"
+                    value={moneyStart}
+                    data-field="moneyStart"
+                    onchange={handleMoneyDate}
+                    class="filter-date"
+                  ></lightning-input>
+                  <lightning-input
+                    type="date"
+                    label="To"
+                    value={moneyEnd}
+                    data-field="moneyEnd"
+                    onchange={handleMoneyDate}
+                    class="filter-date"
+                  ></lightning-input>
+                </template>
+              </div>
+
+              <template lwc:if={money}>
+                <template lwc:if={money.hasBookings}>
+                  <dl class="money-lines">
+                    <div class="money-line">
+                      <dt>
+                        Performance fees
+                        <span class="sub">{money.count} shows</span>
+                      </dt>
+                      <dd>{money.performanceFee}</dd>
+                    </div>
+                    <div class="money-line minus">
+                      <dt>Expenses</dt>
+                      <dd>− {money.expenses}</dd>
+                    </div>
+                    <div class="money-line minus">
+                      <dt>
+                        Vocal Events commission
+                        <span class="sub"
+                          >{money.vePercent} {money.veBasis}</span
+                        >
+                      </dt>
+                      <dd>− {money.vocalEventsCommission}</dd>
+                    </div>
+                    <template lwc:if={money.hasRecordCompany}>
+                      <div class="money-line minus">
+                        <dt>
+                          {money.recordCompanyName} commission
+                          <span class="sub"
+                            >{money.rcPercent} of fees less expenses</span
+                          >
+                        </dt>
+                        <dd>− {money.recordCompanyCommission}</dd>
+                      </div>
+                    </template>
+                    <div class="money-line total">
+                      <dt>Net performance income</dt>
+                      <dd>{money.net}</dd>
+                    </div>
+                    <div class="money-line">
+                      <dt>Travel fees</dt>
+                      <dd>+ {money.travelFee}</dd>
+                    </div>
+                    <div class="money-line grand">
+                      <dt>Net incl. travel</dt>
+                      <dd>{money.netPlusTravel}</dd>
+                    </div>
+                  </dl>
+                  <template lwc:if={money.hasUnconfirmed}>
+                    <p class="note">{money.unconfirmedLabel}</p>
+                  </template>
+                </template>
+                <template lwc:else>
+                  <p class="empty">No bookings in this period.</p>
+                </template>
+              </template>
+              <p class="note">
+                Follows the stage filter. Cancelled bookings are never counted.
+                This is an estimate: your statement from Vocal Events is the
+                official figure.
+              </p>
+
+              <h3 class="group-title">
+                Payments received <span class="count">{paymentsTotal}</span>
+              </h3>
+              <template lwc:if={hasPayments}>
+                <ul class="payment-list">
+                  <template for:each={periodPayments} for:item="p">
+                    <li key={p.key} class="payment-row">
+                      <div class="row-main">
+                        <span class="row-place">{p.name}</span>
+                        <span class="row-sub"
+                          >{p.dateLabel}<template lwc:if={p.description}>
+                            · {p.description}</template
+                          ></span
+                        >
+                      </div>
+                      <span class="row-fee">{p.amountLabel}</span>
+                    </li>
+                  </template>
+                </ul>
+              </template>
+              <template lwc:else>
+                <p class="empty">No payments in this period.</p>
+              </template>
+            </section>
+
+            <!-- Statements -->
+            <section class="ve-card" aria-label="Statements">
+              <div class="section-head">
+                <h2 class="ve-section-title">Statements</h2>
+              </div>
+              <template lwc:if={hasStatements}>
+                <ul class="payment-list">
+                  <template for:each={visibleStatements} for:item="s">
+                    <li key={s.id} class="payment-row">
+                      <div class="row-main">
+                        <span class="row-place">{s.label}</span>
+                        <span class="row-sub">{s.title}</span>
+                      </div>
+                      <button
+                        class="ve-btn ve-btn-secondary ve-btn-small"
+                        data-doc={s.id}
+                        onclick={handleDownload}
+                        disabled={s.isDownloading}
+                      >
+                        {s.buttonLabel}
+                      </button>
+                    </li>
+                  </template>
+                </ul>
+                <template lwc:if={hasMoreStatements}>
+                  <button class="ve-link" onclick={toggleStatements}>
+                    {statementsToggleLabel}
+                  </button>
+                </template>
+              </template>
+              <template lwc:else>
+                <p class="empty">No statements yet.</p>
+              </template>
+            </section>
+          </div>
+        </div>
+      </template>
+
+      <p class="footnote">
+        Read only. For changes or questions, contact Vocal Events.
+      </p>
+    </div>
+  </div>
+</template>

@@ -1,0 +1,182 @@
+/* Vocal Events palette, taken from the logo */
+:host {
+  --ve-plum: #5c3d40;
+  --ve-terracotta: #a05b54;
+  --ve-terracotta-dark: #864a44;
+  --ve-taupe: #a89a8e;
+  --ve-sky: #8bd7f7;
+  --ve-sky-soft: #e8f6fd;
+  --ve-sand: #f7f3f0;
+  --ve-line: #e9e2dc;
+  --ve-ink: #2b2324;
+  --ve-muted: #7a6f68;
+  --ve-serif: Georgia, "Times New Roman", serif;
+  --ve-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --ve-radius: 14px;
+  display: block;
+  font-family: var(--ve-sans);
+  color: var(--ve-ink);
+}
+
+.ve-card {
+  background: #fff;
+  border: 1px solid var(--ve-line);
+  border-radius: var(--ve-radius);
+  padding: 1.25rem;
+  box-shadow: 0 1px 2px rgba(92, 61, 64, 0.04);
+}
+
+.ve-title {
+  font-family: var(--ve-serif);
+  color: var(--ve-plum);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+}
+
+.ve-section-title {
+  font-family: var(--ve-serif);
+  color: var(--ve-plum);
+  font-size: 1.25rem;
+  font-weight: 400;
+  margin: 0;
+}
+
+.ve-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.7rem;
+  color: var(--ve-muted);
+  margin: 0 0 0.5rem;
+}
+
+.ve-muted {
+  color: var(--ve-muted);
+  font-size: 0.875rem;
+  margin: 0 0 1rem;
+}
+
+.ve-gap {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.ve-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.6rem 1.15rem;
+  font: 600 0.875rem var(--ve-sans);
+  cursor: pointer;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  min-height: 40px;
+}
+
+.ve-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ve-btn-primary {
+  background: var(--ve-terracotta);
+  color: #fff;
+}
+
+.ve-btn-primary:hover:not(:disabled) {
+  background: var(--ve-terracotta-dark);
+}
+
+.ve-btn-secondary {
+  background: #fff;
+  color: var(--ve-plum);
+  border-color: var(--ve-line);
+}
+
+.ve-btn-secondary:hover:not(:disabled) {
+  border-color: var(--ve-taupe);
+}
+
+.ve-btn-block {
+  width: 100%;
+}
+
+.ve-btn-small {
+  padding: 0.35rem 0.8rem;
+  min-height: 32px;
+  font-size: 0.8rem;
+}
+
+.ve-link {
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--ve-terracotta);
+  font: 600 0.85rem var(--ve-sans);
+  cursor: pointer;
+  padding: 0.75rem 0 0;
+  display: block;
+  margin: 0 auto;
+}
+
+.ve-alert {
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.ve-alert-error {
+  background: #fbecea;
+  color: #8a2f26;
+}
+
+.ve-alert-info {
+  background: var(--ve-sky-soft);
+  color: #1f5b75;
+}
+
+.stage {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--ve-sand);
+  color: var(--ve-muted);
+}
+
+.stage-confirmed {
+  background: #e7f4ea;
+  color: #2e6b3a;
+}
+
+.stage-completed {
+  background: #eceae8;
+  color: #5f5752;
+}
+
+.stage-contract,
+.stage-invoice {
+  background: var(--ve-sky-soft);
+  color: #1f5b75;
+}
+
+.stage-new,
+.stage-contract-form-sent {
+  background: #fdf3e3;
+  color: #8a5a12;
+}
+
+.stage-cancelled {
+  background: #fbecea;
+  color: #8a2f26;
+  text-decoration: line-through;
+}

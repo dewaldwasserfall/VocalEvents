@@ -1,0 +1,185 @@
+<template>
+  <div class="detail">
+    <button class="back" onclick={handleBack}>
+      <lightning-icon
+        icon-name="utility:chevronleft"
+        size="x-small"
+        class="back-icon"
+      ></lightning-icon>
+      All bookings
+    </button>
+
+    <section class="ve-card hero">
+      <div class="hero-top">
+        <span class={b.stageCls}>{b.stage}</span>
+        <span class="ref">{b.name}</span>
+      </div>
+      <h2 class="ve-title hero-date">{dateRange}</h2>
+      <p class="hero-place">{b.placeLabel}</p>
+      <div class="hero-actions">
+        <template lwc:if={b.hasCallsheet}>
+          <button
+            class="ve-btn ve-btn-primary"
+            onclick={handleCallsheet}
+            disabled={b.isDownloading}
+          >
+            <lightning-icon
+              icon-name="utility:download"
+              size="x-small"
+              class="btn-icon"
+            ></lightning-icon>
+            {callsheetLabel}
+          </button>
+        </template>
+        <template lwc:else>
+          <span class="no-callsheet">Callsheet not available yet</span>
+        </template>
+      </div>
+    </section>
+
+    <div class="cards">
+      <template lwc:if={hasTimes}>
+        <section class="ve-card">
+          <h3 class="card-title">Times</h3>
+          <dl class="facts">
+            <template for:each={times} for:item="t">
+              <div key={t.label} class="fact">
+                <dt>{t.label}</dt>
+                <dd>{t.value}</dd>
+              </div>
+            </template>
+          </dl>
+        </section>
+      </template>
+
+      <section class="ve-card">
+        <h3 class="card-title">Venue</h3>
+        <p class="strong">{b.venueName}</p>
+        <template lwc:if={b.venueAddress}
+          ><p class="muted">{b.venueAddress}</p></template
+        >
+        <template lwc:if={b.town}><p class="muted">{b.town}</p></template>
+        <template lwc:if={venueMap}>
+          <a
+            class="ve-btn ve-btn-secondary ve-btn-small map-btn"
+            href={venueMap}
+            target="_blank"
+            rel="noopener"
+          >
+            <lightning-icon
+              icon-name="utility:location"
+              size="xx-small"
+            ></lightning-icon>
+            Open in Maps
+          </a>
+        </template>
+      </section>
+
+      <template lwc:if={hasEventFacts}>
+        <section class="ve-card">
+          <h3 class="card-title">Performance</h3>
+          <dl class="facts">
+            <template for:each={eventFacts} for:item="f">
+              <div key={f.label} class="fact">
+                <dt>{f.label}</dt>
+                <dd class="pre">{f.value}</dd>
+              </div>
+            </template>
+          </dl>
+        </section>
+      </template>
+
+      <template lwc:if={hasTravel}>
+        <section class="ve-card">
+          <h3 class="card-title">Travel</h3>
+          <dl class="facts">
+            <template for:each={travelFacts} for:item="f">
+              <div key={f.label} class="fact">
+                <dt>{f.label}</dt>
+                <dd class="pre">{f.value}</dd>
+              </div>
+            </template>
+          </dl>
+          <template for:each={flights} for:item="fl">
+            <div key={fl.key} class="flight">
+              <p class="flight-label">{fl.label}</p>
+              <p class="strong">{fl.title}</p>
+              <template lwc:if={fl.route}><p>{fl.route}</p></template>
+              <p class="muted">
+                <template lwc:if={fl.departs}>Departs {fl.departs}</template>
+                <template lwc:if={fl.lands}> · Lands {fl.lands}</template>
+              </p>
+              <template lwc:if={fl.reference}
+                ><p class="muted">Booking ref: {fl.reference}</p></template
+              >
+            </div>
+          </template>
+        </section>
+      </template>
+
+      <template lwc:if={hasAccommodation}>
+        <section class="ve-card">
+          <h3 class="card-title">Accommodation</h3>
+          <p class="strong">{b.accommodationName}</p>
+          <template lwc:if={b.accommodationAddress}
+            ><p class="muted">{b.accommodationAddress}</p></template
+          >
+          <dl class="facts">
+            <template for:each={accommodationFacts} for:item="f">
+              <div key={f.label} class="fact">
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            </template>
+          </dl>
+          <template lwc:if={accommodationMap}>
+            <a
+              class="ve-btn ve-btn-secondary ve-btn-small map-btn"
+              href={accommodationMap}
+              target="_blank"
+              rel="noopener"
+            >
+              <lightning-icon
+                icon-name="utility:location"
+                size="xx-small"
+              ></lightning-icon>
+              Open in Maps
+            </a>
+          </template>
+        </section>
+      </template>
+
+      <section class="ve-card">
+        <h3 class="card-title">Money <span class="estimate">estimate</span></h3>
+        <dl class="money">
+          <div class="line">
+            <dt>Performance fee</dt>
+            <dd>{money.performanceFee}</dd>
+          </div>
+          <div class="line minus">
+            <dt>Expenses</dt>
+            <dd>− {money.expenses}</dd>
+          </div>
+          <div class="line minus">
+            <dt>Vocal Events commission</dt>
+            <dd>− {money.vocalEventsCommission}</dd>
+          </div>
+          <template lwc:if={money.hasRecordCompany}>
+            <div class="line minus">
+              <dt>Record company commission</dt>
+              <dd>− {money.recordCompanyCommission}</dd>
+            </div>
+          </template>
+          <div class="line total">
+            <dt>Net</dt>
+            <dd>{money.net}</dd>
+          </div>
+          <div class="line">
+            <dt>Travel fee</dt>
+            <dd>+ {money.travelFee}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </div>
+</template>

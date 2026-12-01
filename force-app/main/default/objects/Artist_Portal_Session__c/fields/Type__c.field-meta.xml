@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type__c</fullName>
+    <description
+  >Session = a logged-in device; Preview = admin preview link; Invite / Password Reset = set-password links; Login Attempt = a failed login.</description>
+    <externalId>false</externalId>
+    <label>Type</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Session</fullName>
+                <default>false</default>
+                <label>Session</label>
+            </value>
+            <value>
+                <fullName>Preview</fullName>
+                <default>false</default>
+                <label>Preview</label>
+            </value>
+            <value>
+                <fullName>Invite</fullName>
+                <default>false</default>
+                <label>Invite</label>
+            </value>
+            <value>
+                <fullName>Password Reset</fullName>
+                <default>false</default>
+                <label>Password Reset</label>
+            </value>
+            <value>
+                <fullName>Login Attempt</fullName>
+                <default>false</default>
+                <label>Login Attempt</label>
+            </value>
+            <value>
+                <fullName>File Download</fullName>
+                <default>false</default>
+                <label>File Download</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

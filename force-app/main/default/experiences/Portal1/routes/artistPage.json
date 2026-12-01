@@ -1,0 +1,12 @@
+{
+  "activeViewId": "cf09a9a2-d2fb-4023-87a3-307ed147febd",
+  "appPageId": "0a72e0b0-bcb0-4d19-8694-7b628c1f2188",
+  "configurationTags": [],
+  "devName": "ArtistPage__c",
+  "id": "bdbad09d-b37f-492c-8aa4-d81a26a9356c",
+  "label": "Artist Page",
+  "pageAccess": "UseParent",
+  "routeType": "custom-artist-page",
+  "type": "route",
+  "urlPrefix": "artist-page"
+}

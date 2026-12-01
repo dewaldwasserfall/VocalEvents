@@ -1,0 +1,81 @@
+{
+  "appPageId": "0a72e0b0-bcb0-4d19-8694-7b628c1f2188",
+  "componentName": "siteforce:dynamicLayout",
+  "dataProviders": [],
+  "id": "cf09a9a2-d2fb-4023-87a3-307ed147febd",
+  "label": "Artist Page",
+  "regions": [
+    {
+      "components": [
+        {
+          "componentAttributes": {
+            "background": "background: rgba(0,0,0,0)",
+            "backgroundOverlay": "rgba(0,0,0,0.5)",
+            "contentAreaWidth": 100,
+            "sectionConfig": {
+              "UUID": "a7218367-147b-4520-96df-f5cd6af97c68",
+              "columns": [
+                {
+                  "UUID": "395ec89f-a1bf-484f-80fb-3284707c883e",
+                  "columnKey": "1",
+                  "columnName": "Column 1",
+                  "columnWidth": "12",
+                  "seedComponents": []
+                }
+              ]
+            },
+            "sectionHeight": 300
+          },
+          "componentName": "forceCommunity:section",
+          "id": "a7218367-147b-4520-96df-f5cd6af97c68",
+          "regions": [
+            {
+              "components": [
+                {
+                  "componentAttributes": {},
+                  "componentName": "c:artistPortal",
+                  "id": "fc954fea-ce44-4ce3-9b8f-fffab97d0cf9",
+                  "renderPriority": "NEUTRAL",
+                  "renditionMap": {},
+                  "type": "component"
+                }
+              ],
+              "id": "395ec89f-a1bf-484f-80fb-3284707c883e",
+              "regionLabel": "Column 1",
+              "regionName": "1",
+              "renditionMap": {},
+              "type": "region"
+            }
+          ],
+          "renderPriority": "NEUTRAL",
+          "renditionMap": {},
+          "type": "component"
+        }
+      ],
+      "id": "ece47631-7eaf-4830-b516-17a7d4fab785",
+      "regionName": "content",
+      "type": "region"
+    },
+    {
+      "components": [
+        {
+          "componentAttributes": {
+            "customHeadTags": "",
+            "description": "",
+            "title": "Artist Page"
+          },
+          "componentName": "forceCommunity:seoAssistant",
+          "id": "de033be8-23cf-423a-9111-fdb17442fc44",
+          "renditionMap": {},
+          "type": "component"
+        }
+      ],
+      "id": "c4ff9caa-ac5a-44d8-bb74-deaf5d07e5b0",
+      "regionName": "sfdcHiddenRegion",
+      "type": "region"
+    }
+  ],
+  "themeLayoutType": "Inner",
+  "type": "view",
+  "viewType": "custom-artist-page"
+}

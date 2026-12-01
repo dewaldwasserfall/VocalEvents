@@ -2,7 +2,8 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Google_Calendar_Id__c</fullName>
     <description
-  >The Google Calendar this artist&apos;s bookings are synced to (the Gmail address of the calendar Vocal Events manages for them). Kept separate from Email__c so a change to the artist&apos;s contact email can&apos;t silently break calendar sync.</description>
+  >The Google Calendar this artist&apos;s bookings are synced to (the Gmail address of the calendar Vocal Events manages for them). Kept separate from Email__c so a change to the artist&apos;s contact email can&apos;t silently break calendar sync. Also the artist&apos;s Artist Portal username and where portal invite/reset emails go, so it must be unique.</description>
+    <caseSensitive>false</caseSensitive>
     <externalId>false</externalId>
     <label>Google Calendar Id</label>
     <length>255</length>
@@ -10,5 +11,5 @@
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Text</type>
-    <unique>false</unique>
+    <unique>true</unique>
 </CustomField>

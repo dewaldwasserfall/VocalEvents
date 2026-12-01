@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Outcome__c</fullName>
+    <description
+  >What happened. Failed logins record why, which is the main debugging aid since passwords cannot be read.</description>
+    <externalId>false</externalId>
+    <label>Outcome</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Success</fullName>
+                <default>false</default>
+                <label>Success</label>
+            </value>
+            <value>
+                <fullName>Wrong Password</fullName>
+                <default>false</default>
+                <label>Wrong Password</label>
+            </value>
+            <value>
+                <fullName>Locked Out</fullName>
+                <default>false</default>
+                <label>Locked Out</label>
+            </value>
+            <value>
+                <fullName>Unknown User</fullName>
+                <default>false</default>
+                <label>Unknown User</label>
+            </value>
+            <value>
+                <fullName>No Password Set</fullName>
+                <default>false</default>
+                <label>No Password Set</label>
+            </value>
+            <value>
+                <fullName>Sent</fullName>
+                <default>false</default>
+                <label>Sent</label>
+            </value>
+            <value>
+                <fullName>Used</fullName>
+                <default>false</default>
+                <label>Used</label>
+            </value>
+            <value>
+                <fullName>Logged Out</fullName>
+                <default>false</default>
+                <label>Logged Out</label>
+            </value>
+            <value>
+                <fullName>Revoked</fullName>
+                <default>false</default>
+                <label>Revoked</label>
+            </value>
+            <value>
+                <fullName>Rate Limited</fullName>
+                <default>false</default>
+                <label>Rate Limited</label>
+            </value>
+            <value>
+                <fullName>Pending</fullName>
+                <default>false</default>
+                <label>Pending</label>
+            </value>
+            <value>
+                <fullName>Failed</fullName>
+                <default>false</default>
+                <label>Failed</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PlatformEventSubscriberConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <batchSize>25</batchSize>
+    <masterLabel>GoogleCalendarSyncRequestTriggerConfig</masterLabel>
+    <platformEventConsumer
+  >GoogleCalendarSyncRequestTrigger</platformEventConsumer>
+    <user>admin@vocalevents.co.za</user>
+</PlatformEventSubscriberConfig>

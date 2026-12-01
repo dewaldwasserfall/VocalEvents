@@ -1,16 +1,21 @@
 /**
- * Real-time path: one Booking_Form__c synced to Google Calendar in its own async transaction.
- * Enqueued (not called directly) so the callout in GoogleCalendarSyncService never runs in the
- * same transaction as the record save that triggered it - see GoogleCalendarSyncAction.
+ * Real-time path: Booking_Form__c records synced to Google Calendar in their own async
+ * transaction. Enqueued by GoogleCalendarSyncRequestTrigger, so it runs as that subscriber's
+ * configured user, and the callout never shares a transaction with the record save that
+ * triggered it.
  */
 public with sharing class GoogleCalendarSyncQueueable implements Queueable, Database.AllowsCallouts {
-  private final Id bookingFormId;
+  private final List<Id> bookingFormIds;
 
   public GoogleCalendarSyncQueueable(Id bookingFormId) {
-    this.bookingFormId = bookingFormId;
+    this(new List<Id>{ bookingFormId });
+  }
+
+  public GoogleCalendarSyncQueueable(List<Id> bookingFormIds) {
+    this.bookingFormIds = bookingFormIds;
   }
 
   public void execute(QueueableContext context) {
-    GoogleCalendarSyncService.sync(bookingFormId);
+    GoogleCalendarSyncService.syncAll(bookingFormIds);
   }
 }

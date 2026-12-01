@@ -53,6 +53,12 @@ public class GoogleCalendarSyncServiceTest {
   }
 
   private static Artist__c makeArtist(String name, String calendarId) {
+    // ConnectApi can't report a real authentication status in a test, so stand in for "this
+    // artist's credential has been authenticated" (tests of the not-authenticated path override).
+    GoogleCalendarConnectionStatus.authenticatedByNamedCredential.put(
+      NAMED_CREDENTIAL,
+      true
+    );
     Town__c homeTown = makeTown(name + ' Home Town');
     Account invoiceAccount = new Account(
       Name = name + ' Invoice Account',
@@ -418,6 +424,95 @@ public class GoogleCalendarSyncServiceTest {
   }
 
   @IsTest
+  static void testSync_skipsArtistsWhoseCredentialIsNotAuthenticated() {
+    GoogleCalendarSyncControl.bypassAutomaticSync = true;
+    Contact agent = makeAgent();
+    Town__c town = makeTown('Klerksdorp');
+    Artist__c artist = makeArtist('Ricus Nel', 'ricusnel7@gmail.com');
+    Booking_Form__c booking = makeBooking(artist, agent, town, 'New', null);
+    GoogleCalendarConnectionStatus.authenticatedByNamedCredential.put(
+      NAMED_CREDENTIAL,
+      false
+    );
+
+    CalendarApiMock mock = new CalendarApiMock();
+    Test.setMock(HttpCalloutMock.class, mock);
+
+    Test.startTest();
+    GoogleCalendarSyncService.sync(booking.Id);
+    Test.stopTest();
+
+    System.assertEquals(
+      0,
+      mock.requestLog.size(),
+      'A configured but not-yet-authenticated artist should make no callout'
+    );
+    Booking_Form__c result = [
+      SELECT Google_Calendar_Sync_Failed__c, Google_Calendar_Sync_Error__c
+      FROM Booking_Form__c
+      WHERE Id = :booking.Id
+    ];
+    System.assertEquals(
+      false,
+      result.Google_Calendar_Sync_Failed__c,
+      'Skipping an unauthenticated artist must not mark the booking as failing (no alert email)'
+    );
+    System.assertEquals(null, result.Google_Calendar_Sync_Error__c);
+  }
+
+  @IsTest
+  static void testConnectionStatus_lookUpReturnsAnAnswerForAnyName() {
+    // ConnectApi's real answer can't be controlled in a test; this just proves the lookup never
+    // throws, whether or not the credential exists, and that the result is cached.
+    Test.startTest();
+    Boolean result = GoogleCalendarConnectionStatus.isAuthenticated(
+      'GoogleCal_DoesNotExist_NamedCred'
+    );
+    Test.stopTest();
+    System.assertNotEquals(null, result);
+    System.assert(
+      GoogleCalendarConnectionStatus.authenticatedByNamedCredential.containsKey(
+        'GoogleCal_DoesNotExist_NamedCred'
+      )
+    );
+  }
+
+  @IsTest
+  static void testConnectionStatus_onlyAllConfiguredPrincipalsCountAsAuthenticated() {
+    ConnectApi.ExternalCredentialPrincipal configured = new ConnectApi.ExternalCredentialPrincipal();
+    configured.authenticationStatus = ConnectApi.CredentialAuthenticationStatus.Configured;
+    ConnectApi.ExternalCredentialPrincipal notConfigured = new ConnectApi.ExternalCredentialPrincipal();
+    notConfigured.authenticationStatus = ConnectApi.CredentialAuthenticationStatus.NotConfigured;
+
+    System.assertEquals(
+      true,
+      GoogleCalendarConnectionStatus.allPrincipalsAuthenticated(
+        new List<ConnectApi.ExternalCredentialPrincipal>{ configured }
+      )
+    );
+    System.assertEquals(
+      false,
+      GoogleCalendarConnectionStatus.allPrincipalsAuthenticated(
+        new List<ConnectApi.ExternalCredentialPrincipal>{
+          configured,
+          notConfigured
+        }
+      ),
+      'A principal that has never been authenticated means the artist is not connected'
+    );
+    System.assertEquals(
+      false,
+      GoogleCalendarConnectionStatus.allPrincipalsAuthenticated(
+        new List<ConnectApi.ExternalCredentialPrincipal>()
+      )
+    );
+    System.assertEquals(
+      false,
+      GoogleCalendarConnectionStatus.allPrincipalsAuthenticated(null)
+    );
+  }
+
+  @IsTest
   static void testQueueable_syncsTheBookingItWasGivenById() {
     // Booking_Form_RT_Sync_Google_Calendar is a real, active Flow in this org - without this,
     // every insert/update below would ALSO enqueue a real sync job that races against this
@@ -470,6 +565,9 @@ public class GoogleCalendarSyncServiceTest {
     GoogleCalendarSyncAction.syncBookings(
       new List<Id>{ bookingA.Id, bookingB.Id }
     );
+    // Delivers the published Google_Calendar_Sync_Request__e events to
+    // GoogleCalendarSyncRequestTrigger, whose queueable then runs at stopTest().
+    Test.getEventBus().deliver();
     Test.stopTest();
 
     Map<Id, Booking_Form__c> results = new Map<Id, Booking_Form__c>(

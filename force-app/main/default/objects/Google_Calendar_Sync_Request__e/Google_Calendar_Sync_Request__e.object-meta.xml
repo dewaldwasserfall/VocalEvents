@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description
+  >Published by GoogleCalendarSyncAction whenever a Booking Form needs syncing to Google Calendar. Its subscriber (GoogleCalendarSyncRequestTrigger) runs as the user set in GoogleCalendarSyncRequestTriggerConfig, so the Google callout always runs as a user with External Credential Principal Access - even when the booking was saved by the Portal guest user.</description>
+    <eventType>HighVolume</eventType>
+    <label>Google Calendar Sync Request</label>
+    <pluralLabel>Google Calendar Sync Requests</pluralLabel>
+    <publishBehavior>PublishAfterCommit</publishBehavior>
+</CustomObject>

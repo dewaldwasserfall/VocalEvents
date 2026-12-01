@@ -60,7 +60,17 @@ public with sharing class GoogleCalendarSyncService {
         String.isBlank(booking.Artist__r.Google_Calendar_Id__c) ||
         String.isBlank(booking.Artist__r.Google_Calendar_Named_Credential__c)
       ) {
-        // This artist's calendar isn't connected yet - nothing to sync to.
+        // This artist's calendar isn't configured yet - nothing to sync to.
+        continue;
+      }
+      if (
+        !GoogleCalendarConnectionStatus.isAuthenticated(
+          booking.Artist__r.Google_Calendar_Named_Credential__c
+        )
+      ) {
+        // Configured but nobody has clicked Authenticate yet - skip quietly rather than record
+        // a failure and email an alert on every save. Once authenticated, the booking's next
+        // change creates its event (Google_Calendar_Event_Id__c is still blank).
         continue;
       }
 
